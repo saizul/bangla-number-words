@@ -125,6 +125,28 @@ Ordinals need a positive integer (a `RangeError` is thrown for zero, negatives a
 
 `takaWordsBn`, `takaWordsEn` and `takaWords` round to two decimals (half up). Options: `majorUnit`, `minorUnit`, `suffix` (`''` to omit), `showZeroMinor`, plus the word options above and `negativeWord`/`joiner` for English.
 
+#### Parsing Taka amounts in words
+
+`parseTakaWords(text, opts)` reads an amount in words back into a number, for example to check the amount line
+of a cheque against the figure. `parseTakaWordsString` returns an exact string with two fraction digits.
+
+```ts
+parseTakaWords('এক হাজার দুইশত পঞ্চাশ টাকা পঞ্চাশ পয়সা মাত্র');          // 1250.5
+parseTakaWords('One Thousand Two Hundred Fifty Taka and Fifty Paisa Only'); // 1250.5
+parseTakaWords('Twelve Lac Taka Only');                                     // 1200000
+parseTakaWordsString('পঁচিশ পয়সা মাত্র');                                    // "0.25"
+parseTakaWordsString('এক কোটি কোটি টাকা');                                   // "100000000000000.00"
+```
+
+- The language is detected from the text (Bangla letters mean Bangla); force it with `lang: 'bn' | 'en'`.
+- Every spelling the word parsers accept works here (লক্ষ/লাখ, শত/শ/শো, lakh/lac, million/billion, hyphens,
+  commas), and পয়সা is matched with either encoding of য়.
+- The unit word is required. "মাত্র"/"Only" at the end and "and" before the paisa are optional.
+- Options: `majorUnits` (default `['টাকা']` or `['taka', 'tk', 'bdt']`), `minorUnits` (`['পয়সা']` or
+  `['paisa', 'poisha', 'poisa']`), `suffixes` and `negativeWords`.
+- Malformed amounts (missing unit, units out of order, paisa above 99, decimals in words) throw a `TypeError`.
+  `parseTakaWords` throws a `RangeError` when the amount is too large to be represented exactly.
+
 ### Formatting and parsing
 
 `formatNumber(n, { digits, grouping, minimumFractionDigits, maximumFractionDigits, separator, decimalSeparator })`, `formatCurrency(n)` (`৳12,34,567.89`), `parseNumber(text)` (NaN on failure) and `parseNumberString(text)` (canonical string or `null`, exact for huge values).

@@ -55,3 +55,5 @@ export type {
   BanglaMonthCalendarOptions,
   ParseBanglaDateOptions,
 } from './calendar-ops';
+export { parseTakaWords, parseTakaWordsString } from './parse-taka';
+export type { ParseTakaWordsOptions } from './parse-taka';
